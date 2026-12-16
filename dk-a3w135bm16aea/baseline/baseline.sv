@@ -19,7 +19,7 @@ module baseline (
     //
     // User switches and LEDs
     output wire [2-1:0] fpga_user_leds,
-    input  wire [1-1:0] fpga_user_push_buttons,
+    input  wire         fpga_user_push_buttons,
     //
     //HPS
     //
@@ -104,7 +104,7 @@ module baseline (
     wire [BUTTONS_PIO_WIDTH-1:0] fpga_push_buttons;
 
     assign fpga_push_buttons = {
-        {BUTTONS_PIO_WIDTH - $size(fpga_user_push_buttons) {1'b0}}, fpga_user_push_buttons
+        {(BUTTONS_PIO_WIDTH - $bits(fpga_user_push_buttons)) {1'b0}}, fpga_user_push_buttons
     };
 
     debounce #(
@@ -142,6 +142,18 @@ module baseline (
     // Tie off all fabric to HPS interrupts
     wire [30:0] fpga2hps_interrupts;
     assign fpga2hps_interrupts = '0;
+
+    wire [31:0] niosv_pio_in;
+    wire nios_enable = 1'b0;
+    assign niosv_pio_in = {31'b0, nios_enable};
+
+    wire [31:0] niosv_pio_out;
+    wire nios_start;
+    wire nios_done;
+    wire nios_f2sdram_pass;
+    assign nios_start = niosv_pio_out[0];
+    assign nios_f2sdram_pass = niosv_pio_out[1];
+    assign nios_done = niosv_pio_out[3];
 
     // Synchronize the reset request signal to system clock domain
     // and loopback to the ack signals.
@@ -260,8 +272,8 @@ module baseline (
         .user_push_buttons_export              (fpga_debounced_buttons),
         //
         // NiosV subsys PIO
-        .niosv_pio_in_export                   ('0),
-        .niosv_pio_out_export                  ()
+        .niosv_pio_in_export                   (niosv_pio_in),
+        .niosv_pio_out_export                  (niosv_pio_out)
     );
 
 endmodule

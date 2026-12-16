@@ -23,7 +23,7 @@ This is applicable to all designs.
   - 256KB of FPGA On-Chip Memory
 
 ## Dependency
-* Altera Quartus Prime 26.3
+* Altera Quartus Prime 26.3.1
 * Supported Board
   - Agilex 3 FPGA and SoC C-Series Development Kit: [Devkit User Guide](https://docs.altera.com/r/docs/851698/current/agilex-3-fpga-and-soc-c-series-development-kit-user-guide/overview)
   ![Agilex 3 FPGA and SoC C-Series Development Kit](images/agilex3_soc_devkit.png)
@@ -35,13 +35,13 @@ This is applicable to all designs.
 
 Several tools are required to be in the path.
 
-* Altera Quartus Prime 26.3
+* Altera Quartus Prime 26.3.1
 * Python 3.11.5 (only required when using command line to build)
 
 ### Example Setup for Altera Quartus Prime tools
 This is recommended, when using command line to build.
 ```bash
-export QUARTUS_ROOTDIR=~/intelFPGA_pro/26.3/quartus
+export QUARTUS_ROOTDIR=~/intelFPGA_pro/26.3.1/quartus
 ```
 Note: Adapt the path above to where Quartus Prime is installed.
 
@@ -71,6 +71,3 @@ Refer to the individual readme for details of the design.
 
 * [dk-a3w135bm16aea/baseline](dk-a3w135bm16aea/baseline/README.md) :
   Baseline GHRD for the Agilex 3 FPGA and SoC C-Series Development Kit.
-
-* [dk-a3w135bm16aea-tsn-dc/tsn-rgmii-hvio](dk-a3w135bm16aea-tsn-dc/tsn-rgmii-hvio/README.md) :
-  Baseline GHRD for the Agilex 3 FPGA and SoC C-Series Development Kit with TSN daughtercard.

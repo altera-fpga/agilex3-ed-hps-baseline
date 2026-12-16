@@ -28,7 +28,7 @@ Refer to the <a href=\"https://altera-fpga.github.io/latest/embedded-designs/agi
 ## Project Details
 
 - **Family**: Agilex 3
-- **Quartus Version**: 26.3
+- **Quartus Version**: 26.3.1
 - **Development Kit**: Agilex 3 FPGA and SoC C-Series Development Kit DK-A3W135BM16AEA
 - **Device Part**: A3CW135BM16AE6S
 - **Category**: HPS
@@ -61,10 +61,9 @@ Refer to [External Memory Interfaces (EMIF) IP User Guide: Agilex 3 FPGAs and So
 
 ## Bridges
 Bridges are used to move data between FPGA fabric and HPS logic.
-Refer to [HPS Bridges](https://docs.altera.com/r/docs/851703/26.3/hard-processor-system-component-reference-manual-agilex-3-socs/fpga-bridges)
-
+Refer to [HPS Bridges](https://docs.altera.com/r/docs/851703/26.1.1/hard-processor-system-component-reference-manual-agilex-3-socs/fpga-bridges)
 The HPS address map and the FPGA address map are the same for Agilex 3.
-Refer to [Total Address Map Graphical](https://docs.altera.com/r/docs/848530/26.3/hard-processor-system-technical-reference-manual-agilex-3-socs/total-address-map-graphical) for more information.
+Refer to [Total Address Map Graphical](https://docs.altera.com/r/docs/848530/26.1/hard-processor-system-technical-reference-manual-agilex-3-socs/total-address-map-graphical)for more information.
 
 Therefore, when accessing HPS logic in uboot or linux, the base address would be the same as, when using [Debug Subsystem](#Debug-Subsystem) from FPGA fabric.
 
@@ -79,7 +78,7 @@ Therefore, when accessing HPS logic in uboot or linux, the base address would be
 ### NiosV Subsystem
 The GHRD JTAG UART IP interfaces allows you to access peripherals in the FPGA with System Console, through the JTAG UART IP module. This access does not rely on HPS software drivers.
 
-Refer to this [Guide](https://docs.altera.com/r/docs/683819/26.3/quartus-prime-pro-edition-user-guide-debug-tools/introduction-to-system-console) for information about system console.
+Refer to this [Guide](https://docs.altera.com/r/docs/683819/26.1/quartus-prime-pro-edition-user-guide/introduction-to-system-console) for information about system console.
 
 | NiosV                                | Attribute                    | Addresss Offset                           | Size (bytes)     |
 |:-------------------------------------|------------------------------|-------------------------------------------|:----------------:|
@@ -182,16 +181,16 @@ Compute_address = F2SDRAM Address Span Extender IP window slave address (0x8000_
 ### Notes
 - There are 1 user push-button inputs and 2 LED outputs that is connected to fpga pins on Agilex 3 FPGA and SoC C-Series Development Kit.
   -  Only the lower bit of LED outputs are available for software to control. The most significant bit of the LED is used in GHRD top module as heartbeat led. This LED blinks when the fpga design is loaded. Users will not be able to control this LED with HPS software, for example U-Boot or Linux.
-- The peripherial is accessed via the LWH2F bridge and have offset of 0x0_2000_0000. Refer to [Total Address Map Graphicals](https://docs.altera.com/r/docs/848530/26.3/hard-processor-system-technical-reference-manual-agilex-3-socs/total-address-map-graphical) for more information.
-- The FPGA IRQ has offset of 17 when mapped to Generic Interrupt Controller (GIC) in device tree structure(dts). Refer to [GIC Shared Peripheral Interrupts Map for the SoC HPS](https://docs.altera.com/r/docs/848530/26.3/hard-processor-system-technical-reference-manual-agilex-3-socs/gic-shared-peripheral-interrupts-map-for-the-soc-hps)
+- The peripherial is accessed via the LWH2F bridge and have offset of 0x0_2000_0000. Refer to [Total Address Map Graphicals](https://docs.altera.com/r/docs/848530/26.1/hard-processor-system-technical-reference-manual-agilex-3-socs/total-address-map-graphical) for more information.
+- The FPGA IRQ has offset of 17 when mapped to Generic Interrupt Controller (GIC) in device tree structure(dts). Refer to [GIC Shared Peripheral Interrupts Map for the SoC HPS](https://docs.altera.com/r/docs/848530/26.1/hard-processor-system-technical-reference-manual-agilex-3-socs/gic-shared-peripheral-interrupts-map-for-the-soc-hps)
 
 ## GHRD Build
 **Prerequisites**
-- Altera Quartus Prime 26.3
+- Altera Quartus Prime 26.3.1
 - Python 3.11.5 (only required when using command line to build)
 
 ### Using Quartus GUI
-1. Launch Quartus Prime 26.3
+1. Launch Quartus Prime 26.3.1
 2. Open the design project. E.g top.qpf.
 3. Click the play button to compile the design.
 4. The compiled sof can be found in output_files folder of the project path.
@@ -213,6 +212,14 @@ The generated core.rbf can be found in install/binaries folder.
 1. Refer to [Yocto Linux Build Instructions](software/yocto_linux/README.md#yocto-build) file and follow the steps to build Yocto.
 
 After build, the binaries can be found in the software/yocto_linux_sd or software/yocto_linux_qspi folder.
+
+# Roll-your-own Linux
+Refer to the [Roll-your-own Linux](software/ryo_linux/README.md) example for a minimal ATF/U-Boot/kernel SD boot image (HPS-first demo only).
+
+```bash
+make software-ryo_linux_sd-build-sw
+make software-ryo_linux_sd-install-sw
+```
 
 # HPS Debug Program
 Refer to the [README](software/hps_debug/README.md) file and follow the steps to build the HPS content wipe program.
