@@ -14,13 +14,13 @@ Altera and sold by Altera or its authorized distributors.-->
   <ipxact:vendor>Altera Corporation</ipxact:vendor>
   <ipxact:library>niosv_subsys</ipxact:library>
   <ipxact:name>niosv_subsys</ipxact:name>
-  <ipxact:version>26.3</ipxact:version>
+  <ipxact:version>26.3.1</ipxact:version>
   <ipxact:componentInstances></ipxact:componentInstances>
   <ipxact:vendorExtensions>
     <altera:catalog_card_info>
       <altera:name>$${FILENAME}</altera:name>
       <altera:displayName>$${FILENAME}</altera:displayName>
-      <altera:version>26.3.0</altera:version>
+      <altera:version>26.3.1</altera:version>
       <altera:description></altera:description>
       <altera:tags></altera:tags>
       <altera:categories>Systems</altera:categories>
@@ -1231,6 +1231,7 @@ Altera and sold by Altera or its authorized distributors.-->
         &lt;className&gt;altera_address_span_extender&lt;/className&gt;
         &lt;version&gt;19.2.1&lt;/version&gt;
         &lt;displayName&gt;Address Span Extender IP&lt;/displayName&gt;
+        &lt;comment&gt;&lt;/comment&gt;
     &lt;/originalModuleInfo&gt;
     &lt;systemInfoParameterDescriptors&gt;
         &lt;descriptors/&gt;
@@ -2726,6 +2727,7 @@ Altera and sold by Altera or its authorized distributors.-->
         &lt;className&gt;altera_jtag_avalon_master&lt;/className&gt;
         &lt;version&gt;19.1&lt;/version&gt;
         &lt;displayName&gt;JTAG to Avalon Master Bridge IP&lt;/displayName&gt;
+        &lt;comment&gt;&lt;/comment&gt;
     &lt;/originalModuleInfo&gt;
     &lt;systemInfoParameterDescriptors&gt;
         &lt;descriptors&gt;
@@ -3765,6 +3767,7 @@ Altera and sold by Altera or its authorized distributors.-->
         &lt;className&gt;altera_avalon_jtag_uart&lt;/className&gt;
         &lt;version&gt;19.3.2&lt;/version&gt;
         &lt;displayName&gt;JTAG UART IP&lt;/displayName&gt;
+        &lt;comment&gt;&lt;/comment&gt;
     &lt;/originalModuleInfo&gt;
     &lt;systemInfoParameterDescriptors&gt;
         &lt;descriptors&gt;
@@ -4574,6 +4577,7 @@ Altera and sold by Altera or its authorized distributors.-->
         &lt;className&gt;altera_clock_bridge&lt;/className&gt;
         &lt;version&gt;19.2.0&lt;/version&gt;
         &lt;displayName&gt;Clock Bridge IP&lt;/displayName&gt;
+        &lt;comment&gt;&lt;/comment&gt;
     &lt;/originalModuleInfo&gt;
     &lt;systemInfoParameterDescriptors&gt;
         &lt;descriptors&gt;
@@ -6009,6 +6013,7 @@ Altera and sold by Altera or its authorized distributors.-->
         &lt;className&gt;intel_niosv_m&lt;/className&gt;
         &lt;version&gt;26.0.0&lt;/version&gt;
         &lt;displayName&gt;Nios V/m Microcontroller IP&lt;/displayName&gt;
+        &lt;comment&gt;&lt;/comment&gt;
     &lt;/originalModuleInfo&gt;
     &lt;systemInfoParameterDescriptors&gt;
         &lt;descriptors&gt;
@@ -8525,7 +8530,7 @@ Altera and sold by Altera or its authorized distributors.-->
         &lt;/entry&gt;
         &lt;entry&gt;
             &lt;key&gt;embeddedsw.CMacro.INIT_CONTENTS_FILE&lt;/key&gt;
-            &lt;value&gt;niosv_onchip_memory_0_niosv_onchip_memory_0&lt;/value&gt;
+            &lt;value&gt;nios_mem&lt;/value&gt;
         &lt;/entry&gt;
         &lt;entry&gt;
             &lt;key&gt;embeddedsw.CMacro.INIT_MEM_CONTENT&lt;/key&gt;
@@ -8537,7 +8542,7 @@ Altera and sold by Altera or its authorized distributors.-->
         &lt;/entry&gt;
         &lt;entry&gt;
             &lt;key&gt;embeddedsw.CMacro.NON_DEFAULT_INIT_FILE_ENABLED&lt;/key&gt;
-            &lt;value&gt;0&lt;/value&gt;
+            &lt;value&gt;1&lt;/value&gt;
         &lt;/entry&gt;
         &lt;entry&gt;
             &lt;key&gt;embeddedsw.CMacro.RAM_BLOCK_TYPE&lt;/key&gt;
@@ -8589,7 +8594,7 @@ Altera and sold by Altera or its authorized distributors.-->
         &lt;/entry&gt;
         &lt;entry&gt;
             &lt;key&gt;embeddedsw.memoryInfo.MEM_INIT_FILENAME&lt;/key&gt;
-            &lt;value&gt;niosv_onchip_memory_0_niosv_onchip_memory_0&lt;/value&gt;
+            &lt;value&gt;nios_mem&lt;/value&gt;
         &lt;/entry&gt;
         &lt;entry&gt;
             &lt;key&gt;postgeneration.simulation.init_file.param_name&lt;/key&gt;
@@ -9123,6 +9128,7 @@ Altera and sold by Altera or its authorized distributors.-->
         &lt;className&gt;altera_avalon_pio&lt;/className&gt;
         &lt;version&gt;19.2.4&lt;/version&gt;
         &lt;displayName&gt;PIO (Parallel I/O) IP&lt;/displayName&gt;
+        &lt;comment&gt;&lt;/comment&gt;
     &lt;/originalModuleInfo&gt;
     &lt;systemInfoParameterDescriptors&gt;
         &lt;descriptors&gt;
@@ -10379,6 +10385,7 @@ Altera and sold by Altera or its authorized distributors.-->
         &lt;className&gt;altera_avalon_pio&lt;/className&gt;
         &lt;version&gt;19.2.4&lt;/version&gt;
         &lt;displayName&gt;PIO (Parallel I/O) IP&lt;/displayName&gt;
+        &lt;comment&gt;&lt;/comment&gt;
     &lt;/originalModuleInfo&gt;
     &lt;systemInfoParameterDescriptors&gt;
         &lt;descriptors&gt;
@@ -11259,6 +11266,7 @@ Altera and sold by Altera or its authorized distributors.-->
         &lt;className&gt;altera_reset_bridge&lt;/className&gt;
         &lt;version&gt;19.2.0&lt;/version&gt;
         &lt;displayName&gt;Reset Bridge IP&lt;/displayName&gt;
+        &lt;comment&gt;&lt;/comment&gt;
     &lt;/originalModuleInfo&gt;
     &lt;systemInfoParameterDescriptors&gt;
         &lt;descriptors&gt;

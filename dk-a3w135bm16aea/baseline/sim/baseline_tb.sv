@@ -1,4 +1,5 @@
-`timescale 1 ps / 1 ps `default_nettype none
+`timescale 1 ps / 1 ps
+`default_nettype none
 
 // import libraries
 import altera_axi_bfm_pkg::*;
@@ -9,6 +10,7 @@ import hps_h2f_lw_pkg::*;
 // Define a helper macro for easier access to the HPS2FPGA BFM instance
 `define h2f_bfm_m dut.u_baseline_top.u_shell_subsys.u_hps_subsys.u_agilex_hps.intel_agilex_5_soc_inst.sm_hps.sundancemesa_hps_inst.h2f_bfm_gen.h2f_axi4_master_inst
 `define lwh2f_bfm_m dut.u_baseline_top.u_shell_subsys.u_hps_subsys.u_agilex_hps.intel_agilex_5_soc_inst.sm_hps.sundancemesa_hps_inst.lwh2f_bfm_gen.lwh2f_axi4_master_inst
+`define f2sdram_test_s dut.u_baseline_top.u_shell_subsys.u_hps_subsys.u_agilex_hps.intel_agilex_5_soc_inst.sm_mpfe.sundancemesa_mpfe_inst.f2sdram_bfm_gen.f2sdram_axi4_slave_inst
 
 
 module testbench ();
@@ -25,7 +27,7 @@ module testbench ();
     // DUT signals
     logic fpga_reset_n;
     wire [1:0] fpga_led_pio;
-    logic [1-1:0] fpga_button_pio;
+    logic fpga_button_pio;
 
     // Tie off inputs to HPS
     assign fpga_button_pio = '0;
@@ -33,7 +35,9 @@ module testbench ();
     // Test flag
     bit h2f_pass = 1;
     bit lwh2f_pass = 1;
+    bit f2sdram_pass = 1;
     bit test_pass = 1;
+    bit reset_done;
 
     // hps2fpga test flag
     bit h2f_f1 = 0;
@@ -61,6 +65,13 @@ module testbench ();
     task automatic lwh2f_storeMessage(input string msg);
         string formattedMsg = $sformatf("[%0t] %s", $time, msg);
         lwh2f_messageQueue.push_back(formattedMsg);
+    endtask
+
+    // F2SDRAM
+    string f2sdram_messageQueue[$];
+    task automatic f2sdram_storeMessage(input string msg);
+        string formattedMsg = $sformatf("[%0t] %s", $time, msg);
+        f2sdram_messageQueue.push_back(formattedMsg);
     endtask
 
     //==================================================================================================
@@ -178,6 +189,53 @@ module testbench ();
         `lwh2f_bfm_m.AXI4MAN.bfm.hello();
     end
 
+    // Check if the nios_mem.hex file exists, and error out if it doesn't.
+    initial begin
+        if ($fopen("nios_mem.hex", "r") == 0) begin
+            $fatal(
+                1,
+                "Missing nios_mem.hex in simulation working directory. Generate/copy it before running simulation.");
+        end
+    end
+
+    //==================================================================================================
+    // Testbench tasks
+    //==================================================================================================
+    task wait_for_nios_done();
+        //$display(VERBOSITY_INFO, "Waiting for Nios Done");
+        fork : wait_watched
+            begin
+                while (dut.nios_done != 1'b1) begin
+                    @clk100M;
+                end
+            end
+            begin
+                #4ms;
+                //$display(VERBOSITY_FAILURE, "Nios Done not received");
+                $fatal;
+            end
+        join_any
+        disable wait_watched;
+        //$display(VERBOSITY_INFO, "Nios Done received");
+    endtask
+
+    task wait_for_nios_start();
+        //$display(VERBOSITY_INFO, "Waiting for Nios Start");
+        fork : wait_watched
+            begin
+                while (dut.nios_start != 1'b1) begin
+                    @clk100M;
+                end
+            end
+            begin
+                #2ms;
+                //$display(VERBOSITY_FAILURE, "Nios Start not received");
+                $fatal;
+            end
+        join_any
+        disable wait_watched;
+        //$display(VERBOSITY_INFO, "Nios Start received");
+    endtask
 
     //==================================================================================================
     // Simulation Overrides
@@ -188,6 +246,8 @@ module testbench ();
     initial begin
         force dut.u_baseline_top.u_shell_subsys.u_hps_subsys.u_agilex_hps.intel_agilex_5_soc_inst.sm_hps.sundancemesa_hps_inst.h2f_bfm_gen.h2f_axi4_master_inst.rstn = !dut.u_baseline_top.u_shell_subsys.u_hps_subsys.u_agilex_hps.intel_agilex_5_soc_inst.sm_hps.hps2fpga_rst;
         force dut.u_baseline_top.u_shell_subsys.u_hps_subsys.u_agilex_hps.intel_agilex_5_soc_inst.sm_hps.sundancemesa_hps_inst.lwh2f_bfm_gen.lwh2f_axi4_master_inst.rstn = !dut.u_baseline_top.u_shell_subsys.u_hps_subsys.u_agilex_hps.intel_agilex_5_soc_inst.sm_hps.hps2fpga_rst;
+        #2001ns;
+        force dut.u_baseline_top.u_shell_subsys.u_hps_subsys.u_agilex_hps.intel_agilex_5_soc_inst.sm_mpfe.sundancemesa_mpfe_inst.f2sdram_bfm_gen.f2sdram_axi4_slave_inst.rstn = !dut.u_baseline_top.u_shell_subsys.u_hps_subsys.u_agilex_hps.intel_agilex_5_soc_inst.sm_mpfe.f2sdram_rst;
     end
 
     //==================================================================================================
@@ -196,7 +256,7 @@ module testbench ();
 
     // Crete a simulation watchdog to avoid infinite simulation runs
     initial begin
-        #40000000ns;
+        #10000000ns;
         $display("Test Timeout...");
         $display("Baseline Simulation Test Failed!");
         $finish;
@@ -229,22 +289,36 @@ module testbench ();
                     begin
                         `lwh2f_bfm_m.AXI4MAN.bfm.m_reset();
                     end
+                    begin
+                        `f2sdram_test_s.AXI4SUB.bfm.s_reset();
+                    end
                 join
             end
             begin
-                #10000ns $fatal("INIT_DONE not asserted");
+                #10000ns if (!reset_done) $fatal("INIT_DONE not asserted");
             end
         join_any
         disable wait_reset;
+
+        `h2f_bfm_m.AXI4MAN.bfm.do_collect_responses();
+        `lwh2f_bfm_m.AXI4MAN.bfm.do_collect_responses();
+        reset_done = 1;
 
         // Post reset cycles
         repeat (10) @(posedge clk100M);
 
         // Begin HPS to FPGA Bridge Test
-        /* fork : bridge_test
+        fork : bridge_test
+            // Enable NiosV traffic generator for F2SDRAM test.
+            begin
+                force dut.nios_enable = 1'b1;
+            end
+
             begin
                 // Sync this thread to the BFM clock
                 repeat (5) @(`h2f_bfm_m.m_cb);
+
+                `h2f_bfm_m.AXI4MAN.bfm.set_config(AXI_CONFIG_MAX_HANDSHAKE_TIMEOUT, 1000);
 
                 h2f_storeMessage("*******************************************************");
                 h2f_storeMessage("**************** Test HPS2FPGA Bridge *****************");
@@ -435,6 +509,8 @@ module testbench ();
                 // Sync this thread to the BFM clock
                 @(`lwh2f_bfm_m.m_cb);
 
+                `lwh2f_bfm_m.AXI4MAN.bfm.set_config(AXI_CONFIG_MAX_HANDSHAKE_TIMEOUT, 1000);
+
                 lwh2f_storeMessage("*******************************************************");
                 lwh2f_storeMessage("*************** Test LWHPS2FPGA Bridge *****************");
                 lwh2f_storeMessage("*******************************************************");
@@ -523,13 +599,43 @@ module testbench ();
                     lwh2f_pass = 0;
                 end
             end
-        join */
+
+            begin
+                // Sync this thread to the BFM clock
+                @(`f2sdram_test_s.s_cb);
+
+                f2sdram_storeMessage("*******************************************************");
+                f2sdram_storeMessage("*************** Test F2SDRAM Bridge *****************");
+                f2sdram_storeMessage("*******************************************************");
+
+                wait_for_nios_start();
+                f2sdram_storeMessage("[TESTINFO]: Test Sequence for F2SDRAM Started");
+
+                wait_for_nios_done();
+                // Wait some additional cycles for the Nios test program to complete
+                repeat (1000) @clk100M;
+                f2sdram_storeMessage("*************** END OF F2SDRAM TEST ***************\n");
+
+                /////////////////////////////////////////////////////////////////////////////////
+
+                if (dut.nios_f2sdram_pass == 1'b1) begin
+                    f2sdram_storeMessage("F2SDRAM Test Pass!");
+                    f2sdram_pass = 1;
+                end else begin
+                    f2sdram_storeMessage("F2SDRAM Test Fail!");
+                    f2sdram_pass = 0;
+                end
+            end
+        join
 
         foreach (h2f_messageQueue[i]) begin
             $display("%s", h2f_messageQueue[i]);
         end
         foreach (lwh2f_messageQueue[i]) begin
             $display("%s", lwh2f_messageQueue[i]);
+        end
+        foreach (f2sdram_messageQueue[i]) begin
+            $display("%s", f2sdram_messageQueue[i]);
         end
 
         $display("@%0t*********************************************", $time);
@@ -547,6 +653,12 @@ module testbench ();
             $display("LWHPS2FPGA Test -- FAIL");
             test_pass = 0;
         end
+        if (f2sdram_pass) begin
+            $display("F2SDRAM Test -- PASS");
+        end else begin
+            $display("F2SDRAM Test -- FAIL");
+            test_pass = 0;
+        end
 
         if (test_pass == 0) begin
             $fatal("Baseline Simulation Test Failed!");
@@ -555,6 +667,21 @@ module testbench ();
             $display("\n@%0t************ Simulation complete ************\n", $time);
             #0 $finish(1);
         end
+    end
+
+    // f2sdram subordinate
+    initial begin
+
+        // Sync this thread to the BFM clock
+        @(`f2sdram_test_s.s_cb);
+
+        // NiosV test program takes some time to initialize after reset,
+        // so wait for the NiosV to indicate it has started before starting the BFM transactions.
+        wait_for_nios_start();
+
+        $display("\n@%0t, [TESTINFO]: Test Sequence for F2SDRAM Started\n", $time);
+        `f2sdram_test_s.AXI4SUB.bfm.set_config(AXI_CONFIG_MAX_OUTSTANDING_WR, 2);
+        `f2sdram_test_s.AXI4SUB.bfm.run();
     end
 
     // For VCSMX simulator - uncomment this section to enable VPD waveform dump for debug.

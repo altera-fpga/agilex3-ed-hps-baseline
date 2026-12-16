@@ -618,7 +618,62 @@ $(SW_YOCTO_LINUX_MAINLINE_QSPI_TARGET)-install-sw : \
 	$(addprefix $(INSTALL_ROOT_ARTIFACTS)/software/yocto_linux_mainline_qspi/, $(YOCTO_MAINLINE_QSPI_ARTIFACT_FILES))
 
 
+# Roll-your-own Linux Software Build for SD (HPS-first demo; no SOF/RBF dep)
+###############################################################################
+SW_RYO_LINUX_SD_TARGET := software-ryo_linux_sd
+ALL_SW_TARGET_STEM_NAMES += $(SW_RYO_LINUX_SD_TARGET)
+
+RYO_IMAGE_DIR := software/ryo_linux/build_output
+RYO_SD_INSTALL_DIR := $(INSTALL_ROOT_ARTIFACTS)/software/ryo_linux
+
+.PHONY: $(SW_RYO_LINUX_SD_TARGET)-clean-sw
+$(SW_RYO_LINUX_SD_TARGET)-clean-sw:
+	cd software/ryo_linux && ./clean_build.sh
+
+.PHONY: $(SW_RYO_LINUX_SD_TARGET)-build-sw
+$(SW_RYO_LINUX_SD_TARGET)-build-sw: $(RYO_IMAGE_DIR)/sdcard.img
+
+$(RYO_IMAGE_DIR)/sdcard.img:
+	cd software/ryo_linux && ./ryo_linux_sd.sh
+
+.PHONY: $(SW_RYO_LINUX_SD_TARGET)-install-sw
+$(SW_RYO_LINUX_SD_TARGET)-install-sw: \
+	$(RYO_SD_INSTALL_DIR)/sdcard.img \
+	$(RYO_SD_INSTALL_DIR)/u-boot-spl-dtb.hex
+
+$(RYO_SD_INSTALL_DIR)/sdcard.img: $(RYO_IMAGE_DIR)/sdcard.img | $(INSTALL_ROOT_ARTIFACTS)
+	mkdir -p $(dir $@)
+	cp -f $(RYO_IMAGE_DIR)/sdcard.img $@
+
+$(RYO_SD_INSTALL_DIR)/u-boot-spl-dtb.hex: $(RYO_IMAGE_DIR)/sdcard.img | $(INSTALL_ROOT_ARTIFACTS)
+	mkdir -p $(dir $@)
+	cp -f $(RYO_IMAGE_DIR)/u-boot-socfpga/spl/u-boot-spl-dtb.hex $@
+
+
 # HPS Baremetal example
+
+# HPS Baremetal (QSPI boot) — Agilex 3
+SW_HPS_BM_QSPI_TARGET := software-hps_baremetal_qspi
+ALL_SW_TARGET_STEM_NAMES += $(SW_HPS_BM_QSPI_TARGET)
+
+HPS_BM_QSPI_SRC_DIR   := software/hps_baremetal/baremetal_ddr
+HPS_BM_QSPI_BUILD_DIR := $(HPS_BM_QSPI_SRC_DIR)/build_qspi
+HPS_BM_QSPI_SOF       := output_files/$(REVISION).sof
+HPS_BM_QSPI_INSTALL   := $(INSTALL_ROOT_BINARIES)/software/hps_baremetal_qspi
+
+.PHONY: $(SW_HPS_BM_QSPI_TARGET)-build-sw
+$(SW_HPS_BM_QSPI_TARGET)-build-sw: $(HPS_BM_QSPI_SOF)
+	cd $(HPS_BM_QSPI_SRC_DIR) && SOF_PATH=$(abspath $(HPS_BM_QSPI_SOF)) ./build.sh qspi
+
+.PHONY: $(SW_HPS_BM_QSPI_TARGET)-clean-sw
+$(SW_HPS_BM_QSPI_TARGET)-clean-sw:
+	rm -rf $(HPS_BM_QSPI_BUILD_DIR)
+	rm -f  $(HPS_BM_QSPI_SRC_DIR)/baremetal.elf
+
+.PHONY: $(SW_HPS_BM_QSPI_TARGET)-install-sw
+$(SW_HPS_BM_QSPI_TARGET)-install-sw: $(SW_HPS_BM_QSPI_TARGET)-build-sw | $(INSTALL_ROOT_BINARIES)
+	mkdir -p $(HPS_BM_QSPI_INSTALL)
+	-cp -f $(HPS_BM_QSPI_BUILD_DIR)/hps_baremetal.elf $(HPS_BM_QSPI_INSTALL)/baremetal.elf
 
 # HPS Baremetal (SD boot) — Agilex 3
 SW_HPS_BM_SD_TARGET := software-hps_baremetal_sd

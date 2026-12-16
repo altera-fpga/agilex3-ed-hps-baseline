@@ -4,8 +4,8 @@ header:
 repos:
   meta-virtualization:
     url: https://git.yoctoproject.org/meta-virtualization
-    branch: wrynose
-    commit: 70a5d5a65d7237cfe978961fa4d8765c895cddc8
+    branch: blacksail
+    commit: c682ff61026184ffec84dfe2cc397d6fc8601a38
 
   meta-openembedded:
     layers:

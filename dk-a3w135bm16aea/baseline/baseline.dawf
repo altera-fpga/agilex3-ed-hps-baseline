@@ -60,6 +60,26 @@
 	-no_warn
 
 ::drc::add_waiver \
+	-description {VDS: Waive EMIF IP SDC constraints that have no valid targets in this design configuration. reason: QS-605100} \
+	-rule_id {TMC-20025} \
+	-query_string {Reason == 'Exception is invalid (covers no paths)' && Location =~ 'hps_subsys_emif_io96b_ecc_hps_emif_io96b_lpddr4'} \
+	-stages {{Timing Signoff}} \
+	-tag {} \
+	-timestamp {2026-09-28*12:00:00} \
+	-owner {user} \
+	-no_warn
+
+::drc::add_waiver \
+	-description {VDS: Waive EMIF IP SDC false path constraints that are fully overridden by other timing constraints. reason: QS-605100} \
+	-rule_id {TMC-20025} \
+	-query_string {Reason == 'Exception is fully overridden' && Location =~ 'hps_subsys_emif_io96b_ecc_hps_emif_io96b_lpddr4'} \
+	-stages {{Timing Signoff}} \
+	-tag {} \
+	-timestamp {2026-09-28*12:00:00} \
+	-owner {user} \
+	-no_warn
+
+::drc::add_waiver \
 	-description {VDS: Waive Avalon-ST clock crosser IP SDC min/max delay constraints that are fully overridden by design constraints.} \
 	-rule_id {TMC-20025} \
 	-query_string {Reason == 'Exception is fully overridden' && Location =~ 'altera_avalon_st_handshake_clock_crosser.sdc'} \
